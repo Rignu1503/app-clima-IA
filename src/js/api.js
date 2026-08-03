@@ -118,13 +118,14 @@ export async function searchCity(cityName) {
 }
 
 /**
- * Obtiene los datos del clima de unas coordenadas dadas para los siguientes 7 días.
+ * Obtiene los datos del clima de unas coordenadas dadas para los siguientes 7 días,
+ * incluyendo parámetros meteorológicos extendidos (sensación térmica, humedad, UV, presión, amanecer/atardecer).
  * @param {number} latitude - Latitud de la ubicación
  * @param {number} longitude - Longitud de la ubicación
  * @returns {Promise<Object>} Datos meteorológicos procesados
  */
 export async function getWeatherData(latitude, longitude) {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum,windspeed_10m_max&timezone=auto`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,surface_pressure,wind_speed_10m&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,windspeed_10m_max,uv_index_max,sunrise,sunset&timezone=auto`;
   
   try {
     const response = await fetch(url);
@@ -133,8 +134,17 @@ export async function getWeatherData(latitude, longitude) {
     }
     
     const data = await response.json();
-    if (!data || !data.current_weather || !data.daily) {
+    if (!data || (!data.current_weather && !data.current) || !data.daily) {
       throw new Error('Formato de datos del clima incorrecto');
+    }
+    
+    // Normalizar current_weather para mantener retrocompatibilidad
+    if (!data.current_weather && data.current) {
+      data.current_weather = {
+        temperature: data.current.temperature_2m,
+        weathercode: data.current.weather_code,
+        windspeed: data.current.wind_speed_10m
+      };
     }
     
     return data;
@@ -143,6 +153,7 @@ export async function getWeatherData(latitude, longitude) {
     throw error;
   }
 }
+
 
 /**
  * Obtiene la ubicación/ciudad actual del usuario usando HTML5 Geolocation o IP

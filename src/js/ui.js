@@ -15,9 +15,14 @@ const elements = {
   weatherIconContainer: document.getElementById('weather-icon-container'),
   favoriteToggle: document.getElementById('favorite-toggle'),
   smartTipText: document.getElementById('smart-tip-text'),
-  detailTempRange: document.getElementById('detail-temp-range'),
+  detailFeelsLike: document.getElementById('detail-feels-like'),
+  detailHumidity: document.getElementById('detail-humidity'),
+  detailUv: document.getElementById('detail-uv'),
+  detailPrecipProb: document.getElementById('detail-precip-prob'),
   detailWind: document.getElementById('detail-wind'),
-  detailPrecip: document.getElementById('detail-precip'),
+  detailPressure: document.getElementById('detail-pressure'),
+  detailSunrise: document.getElementById('detail-sunrise'),
+  detailSunset: document.getElementById('detail-sunset'),
   forecastGrid: document.getElementById('forecast-grid'),
   toastContainer: document.getElementById('toast-container'),
   favoritesBar: document.getElementById('favorites-bar'),
@@ -30,6 +35,7 @@ const elements = {
   unitCBtn: document.getElementById('unit-c'),
   unitFBtn: document.getElementById('unit-f')
 };
+
 
 // --- MÉTODOS AUXILIARES ---
 
@@ -388,12 +394,37 @@ export function updateWeatherDashboard(city, weather, isFromCache = false) {
   );
   elements.smartTipText.textContent = tip;
   
-  // Detalles
-  const max0 = formatTemp(daily.temperature_2m_max[0], unit);
-  const min0 = formatTemp(daily.temperature_2m_min[0], unit);
-  elements.detailTempRange.textContent = `${max0}°${unit} / ${min0}°${unit}`;
-  elements.detailWind.textContent = `${current.windspeed} km/h`;
-  elements.detailPrecip.textContent = `${daily.precipitation_sum[0]} mm`;
+  // Detalles Extendidos
+  const apparentT = weather.current?.apparent_temperature !== undefined ? formatTemp(weather.current.apparent_temperature, unit) : formatTemp(current.temperature, unit);
+  const humidity = weather.current?.relative_humidity_2m !== undefined ? `${weather.current.relative_humidity_2m}%` : '--%';
+  const pressure = weather.current?.surface_pressure !== undefined ? `${Math.round(weather.current.surface_pressure)} hPa` : '-- hPa';
+  const precipProb = daily.precipitation_probability_max?.[0] !== undefined ? `${daily.precipitation_probability_max[0]}%` : '--%';
+  
+  // Nivel de Riesgo UV
+  const uvVal = daily.uv_index_max?.[0];
+  let uvText = '--';
+  if (uvVal !== undefined) {
+    if (uvVal <= 2) uvText = `${uvVal} (Bajo)`;
+    else if (uvVal <= 5) uvText = `${uvVal} (Moderado)`;
+    else if (uvVal <= 7) uvText = `${uvVal} (Alto)`;
+    else if (uvVal <= 10) uvText = `${uvVal} (Muy Alto)`;
+    else uvText = `${uvVal} (Extremo)`;
+  }
+  
+  // Formateo de Hora Sol
+  const formatTime = (timeStr) => timeStr ? timeStr.split('T')[1] : '--:--';
+  const sunrise = formatTime(daily.sunrise?.[0]);
+  const sunset = formatTime(daily.sunset?.[0]);
+
+  if (elements.detailFeelsLike) elements.detailFeelsLike.textContent = `${apparentT}°${unit}`;
+  if (elements.detailHumidity) elements.detailHumidity.textContent = humidity;
+  if (elements.detailUv) elements.detailUv.textContent = uvText;
+  if (elements.detailPrecipProb) elements.detailPrecipProb.textContent = precipProb;
+  if (elements.detailWind) elements.detailWind.textContent = `${current.windspeed} km/h`;
+  if (elements.detailPressure) elements.detailPressure.textContent = pressure;
+  if (elements.detailSunrise) elements.detailSunrise.textContent = sunrise;
+  if (elements.detailSunset) elements.detailSunset.textContent = sunset;
+
   
   // Indicador de Caché
   if (isFromCache) {
