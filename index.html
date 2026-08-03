@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyPulse | Clima Inteligente Premium</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="SkyPulse es una aplicación del clima premium con pronóstico de 7 días, autocompletado en tiempo real, recomendaciones inteligentes de vestimenta, gráfico térmico y caché offline.">
+  <meta name="keywords" content="clima, pronostico, open-meteo, skypulse, meteorologia, 7 dias, celsius, fahrenheit">
+  <meta name="author" content="Antigravity AI">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Estilos del Proyecto -->
+  <link rel="stylesheet" href="./src/css/styles.css">
+</head>
+<body class="theme-default">
+  
+  <!-- Capa de Partículas Climáticas Animadas (Lluvia, Nieve, Sol) -->
+  <div id="weather-particles" class="weather-particles"></div>
+  
+  <!-- Fondo Decorativo Dinámico (Glows de color) -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  
+  <div class="app-container">
+    <!-- Header: Logotipo, Selector de Unidades y Favoritos -->
+    <header class="app-header">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2V4M12 20V22M4 12H2M22 12H20M19.07 4.93L17.66 6.34M6.34 17.66L4.93 19.07M19.07 19.07L17.66 17.66M6.34 6.34L4.93 4.93M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h1>SkyPulse</h1>
+      </div>
+      
+      <div class="header-controls">
+        <!-- Selector de Unidad °C / °F -->
+        <div class="unit-toggle" id="unit-toggle" title="Cambiar unidad de temperatura">
+          <button id="unit-c" class="unit-btn active">°C</button>
+          <button id="unit-f" class="unit-btn">°F</button>
+        </div>
+        
+        <!-- Favoritos Bar -->
+        <div id="favorites-bar" class="favorites-bar"></div>
+      </div>
+    </header>
+
+    <!-- Sección de Búsqueda con Autocompletado en tiempo real -->
+    <section class="search-section">
+      <form id="search-form" class="search-form">
+        <div class="search-input-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <input 
+            type="text" 
+            id="search-input" 
+            placeholder="Buscar ciudad (ej. Madrid, Bogotá, Tokio)..." 
+            autocomplete="off"
+            required
+          >
+          <button type="submit" id="search-btn">Buscar</button>
+        </div>
+        <!-- Menú desplegable de autocompletado -->
+        <div id="suggestions-dropdown" class="suggestions-dropdown hidden"></div>
+      </form>
+      
+      <!-- Sugerencias de historial de búsqueda rápida -->
+      <div id="search-history" class="search-history"></div>
+    </section>
+
+    <!-- Contenedor Principal del Clima -->
+    <main id="weather-dashboard" class="weather-dashboard hidden">
+      
+      <!-- Indicador de Caché u Origen -->
+      <div id="cache-indicator" class="cache-indicator hidden">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 11.08V12a8 8 0 1 1-4.8-7.3" stroke-linecap="round"/>
+          <path d="M22 4L12 14.01l-3-3" stroke-linecap="round"/>
+        </svg>
+        <span id="cache-indicator-text">Datos cargados desde la caché local</span>
+      </div>
+
+      <!-- Tarjeta Héroe del Clima Actual -->
+      <section class="hero-weather-card">
+        <div class="hero-header">
+          <div class="city-info">
+            <h2 id="city-name">--</h2>
+            <p id="city-country">--</p>
+          </div>
+          <button id="favorite-toggle" class="favorite-toggle" aria-label="Guardar en favoritos">
+            <svg class="star-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="hero-body">
+          <div class="temp-container">
+            <span id="current-temp" class="current-temp">--</span>
+            <span id="active-unit-label" class="temp-unit">°C</span>
+          </div>
+          <div class="weather-state">
+            <div id="weather-icon-container" class="weather-icon-large"></div>
+            <span id="weather-desc" class="weather-desc">Cargando...</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Recomendación Inteligente de Confort / Vestimenta -->
+        <div id="smart-tip-card" class="smart-tip-card">
+          <div class="smart-tip-icon">💡</div>
+          <div class="smart-tip-content">
+            <span class="smart-tip-title">Recomendación del día</span>
+            <p id="smart-tip-text" class="smart-tip-text">Analizando clima...</p>
+          </div>
+        </div>
+
+        <!-- Grilla de Detalles -->
+        <div class="weather-details-grid">
+          <div class="detail-card">
+            <span class="detail-label">Temp. Max / Min</span>
+            <span id="detail-temp-range" class="detail-value">-- / --</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-label">Viento Máximo</span>
+            <span id="detail-wind" class="detail-value">-- km/h</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-label">Precipitación</span>
+            <span id="detail-precip" class="detail-value">-- mm</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gráfico de Tendencia Térmica de 7 Días -->
+      <section class="chart-section">
+        <h3>Tendencia Térmica (7 Días)</h3>
+        <div class="chart-card">
+          <div id="temp-chart-container" class="temp-chart-container"></div>
+        </div>
+      </section>
+
+      <!-- Pronóstico de 7 Días -->
+      <section class="forecast-section">
+        <h3>Pronóstico Extendido</h3>
+        <div id="forecast-grid" class="forecast-grid"></div>
+      </section>
+      
+    </main>
+
+    <!-- Estado Inicial / Empty State -->
+    <div id="empty-state" class="empty-state">
+      <div class="empty-icon-container">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" stroke-linecap="round"/>
+          <path d="M12 8v4" stroke-linecap="round"/>
+          <path d="M12 16h.01" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>Busca una ciudad para comenzar</h2>
+      <p>Ingresa el nombre de cualquier ciudad o permite la ubicación para ver su pronóstico extendido.</p>
+    </div>
+
+    <!-- Pantalla de carga / Loader -->
+    <div id="loader" class="loader hidden">
+      <div class="spinner"></div>
+      <p>Sincronizando satélites climáticos...</p>
+    </div>
+
+    <!-- Alertas personalizadas flotantes (Toast) -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <footer class="app-footer">
+    <p>SkyPulse Weather © 2026. Datos proporcionados libremente por <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo API</a>.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script type="module" src="./src/js/main.js"></script>
+</body>
+</html>
+
